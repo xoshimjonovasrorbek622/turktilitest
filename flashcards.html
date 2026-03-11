@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashkartalar - Turkcha O'zbekcha</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/css/flag-icon.min.css">
+
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --primary: #4f46e5;
+            --success: #04bd23;
+            --error: #f50808;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #1e293b;
+            padding-bottom: 50px;
+            min-height: 100vh;
+        }
+
+        .container-main {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 10px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            padding: 18px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header h1 {
+            font-size: 2.3rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ff006e, #ff1a75, #ff556b, #dc2f02, #f77f00, #fcbf49, #eae2b1, #003049);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+            100% { background-position: 0% center; }
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 600;
+            margin: 0;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 10px;
+                margin-bottom: 16px;
+                border-radius: 16px;
+            }
+            .header h1 {
+                font-size: 1.7rem;
+                margin-bottom: 5px;
+            }
+            .header p {
+                font-size: 0.85rem;
+            }
+        }
+
+        .day-selector {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .day-selector::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), #7c3aed, #ec4899);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .day-selector h5 {
+            color: #1e293b;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .day-list {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 18px;
+            align-items: center;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 8px;
+        }
+
+        .day-list::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .day-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        .day-list::-webkit-scrollbar-thumb {
+            background: rgba(79, 70, 229, 0.3);
+            border-radius: 10px;
+        }
+
+        .day-btn {
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .day-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+        }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .new-day-btn {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, var(--error) 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin-left: auto;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(245, 8, 8, 0.3);
+        }
+
+        .new-day-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 8, 8, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .day-selector {
+                padding: 22px;
+            }
+
+            .new-day-btn {
+                margin-left: 0;
+                margin-top: 15px;
+                width: 100%;
+                padding: 8px 16px;
+            }
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), #7c3aed, #ec4899);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 18px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .alert {
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            margin: 18px 0;
+        }
+
+        @media (max-width: 576px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 12px;
+            }
+        }
+
+        .card-item {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 18px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .card-item:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        .card-word-front {
+            font-weight: 800;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .card-word-back {
+            font-size: 0.95rem;
+            color: #64748b;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .btn-delete {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: linear-gradient(135deg, var(--error) 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-container {
+            perspective: 1200px;
+            margin: 20px 0;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 180px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease;
+            margin: 0 auto;
+            max-width: 350px;
+        }
+
+        .flip-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 1.4rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .flip-card-front {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 50%, #ec4899 100%);
+            color: white;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, var(--success) 0%, #66BB6A 50%, #4CAF50 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 10px;
+            font-size: 0.7rem;
+            opacity: 0.8;
+            font-weight: 600;
+        }
+
+        .test-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px 18px;
+            box-shadow: var(--card-shadow);
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .test-word {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #2563eb !important;
+            margin: 25px 0;
+            padding: 25px;
+            background: #0e02f80d;
+            border-radius: 16px;
+            word-break: break-word;
+            border: 2px solid rgba(79, 70, 229, 0.1);
+        }
+
+        .test-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 576px) {
+            .test-options {
+                grid-template-columns: 1fr;
+            }
+            .test-word {
+                font-size: 2rem;
+                padding: 20px;
+            }
+        }
+
+        .test-option {
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .test-option:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .test-option.correct {
+            background: #22c55e !important;
+            border-color: #22c55e !important;
+            color: #fff !important;
+        }
+
+        .test-option.wrong {
+            background: #ef4444 !important;
+            border-color: #ef4444 !important;
+            color: #fff !important;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 18px;
+            background: rgba(255,255,255,0.15);
+            padding: 18px 20px;
+            border-radius: 14px;
+            color: white;
+            margin: 20px 0;
+            font-weight: 700;
+            box-shadow: var(--card-shadow);
+        }
+
+        .label-blue {
+            color: blue !important;
+        }
+
+        .results-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 35px 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-text {
+            font-size: 1.3rem;
+            color: #1e293b;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 18px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin: 20px 0;
+            opacity: 0.7;
+        }
+
+        .empty-state-text {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .btn-menu {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(79, 70, 229, 0.2);
+            color: var(--primary);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-menu:hover {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .btn-menu.active {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        @keyframes wave {
+            0% { transform: skewX(0deg); }
+            25% { transform: skewX(-5deg); }
+            50% { transform: skewX(0deg); }
+            75% { transform: skewX(5deg); }
+            100% { transform: skewX(0deg); }
+        }
+
+        .flag-icon {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            animation: wave 2s infinite ease-in-out;
+            transform-origin: left center;
+        }
+
+        .form-label:hover .flag-icon {
+            animation: wave 0.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container container-main">
+
+    <div class="header">
+        <div class="d-flex justify-content-start mb-2">
+            <a href="index.html" class="btn rounded-pill px-4 shadow-sm" style="background: rgba(255, 255, 255, 0.9); color: #333; border: 1px solid rgba(0,0,0,0.1);">
+                <i class="fas fa-home me-2"></i> Asosiy sahifa
+            </a>
+        </div>
+
+        <a href="index.html" style="color: white; text-decoration: none; display: inline-block; margin-bottom: 15px; font-weight: 600;">
+            <i class="fas fa-arrow-left"></i> Orqaga
+        </a>
+
+        <h1>🎴 Flashkartalar</h1>
+        <p>Har mavzu bo'yicha turkcha so'zlarni o'rganing</p>
+    </div>
+
+    <div class="day-selector">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <h5 style="margin: 0;">📚 Mavzularni tanlang:</h5>
+            <button class="new-day-btn" onclick="createNewTopic()">
+                <i class="fas fa-plus"></i> Yangi mavzu
+            </button>
+        </div>
+        <div class="day-list" id="dayList"></div>
+    </div>
+
+    <div class="button-group">
+        <button class="btn-menu active" onclick="showTab('add-cards', this)">
+            <i class="fas fa-plus-circle"></i> So'z qo'shish
+        </button>
+        <button class="btn-menu" onclick="showTab('my-cards', this)">
+            <i class="fas fa-book"></i> Kartalar
+        </button>
+        <button class="btn-menu" onclick="showTab('test', this)">
+            <i class="fas fa-play-circle"></i> Test
+        </button>
+        <button class="btn-menu" onclick="showTab('manage', this)">
+            <i class="fas fa-cog"></i> Boshqarish
+        </button>
+    </div>
+
+    <div id="add-cards" class="tab-pane active">
+        <div class="form-card">
+            <h4 class="mb-4">🆕 Yangi so'z qo'shish</h4>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <span class="flag-icon flag-icon-tr"></span> Turkcha:
+                    </label>
+                    <input type="text" class="form-control" id="turkishWord" placeholder="Masalan: Merhaba">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        <span class="flag-icon flag-icon-uz"></span> O'zbekcha:
+                    </label>
+                    <input type="text" class="form-control" id="uzbekWord" placeholder="Masalan: Salom">
+                </div>
+            </div>
+
+            <button class="btn-add" onclick="addCard()">
+                <i class="fas fa-check"></i> Qo'shish
+            </button>
+
+            <div id="successMsg" style="margin-top: 15px; display: none;" class="alert alert-success">
+                ✅ So'z <strong id="currentDayDisplay"></strong> uchun qo'shildi!
+            </div>
+        </div>
+
+        <h5 style="color: rgb(47, 184, 5); margin-top: 30px; margin-bottom: 20px;">
+            <span id="dayCardCount">📝 0</span> ta so'z
+        </h5>
+
+        <div id="cardsList" class="cards-grid"></div>
+
+        <div id="noCardsAdd" class="empty-state" style="display:none;">
+            <div class="empty-state-icon">📭</div>
+            <div class="empty-state-text">Bu mavzuga hali so'z qo'shilmagan</div>
+        </div>
+    </div>
+
+    <div id="my-cards" class="tab-pane">
+        <div class="form-card">
+            <h4 class="mb-4">📚 <span id="selectedDayName">Bugun</span> uchun kartalar</h4>
+            <p style="color: #666; margin-bottom: 15px;">Jami: <strong id="totalCards">0</strong> ta so'z</p>
+        </div>
+
+        <div id="myCardsList" class="cards-grid"></div>
+
+        <div id="noCards" class="empty-state" style="display:none;">
+            <div class="empty-state-icon">🚫</div>
+            <div class="empty-state-text">Bu mavzuga so'z qo'shilmagan</div>
+        </div>
+    </div>
+
+    <div id="test" class="tab-pane">
+        <div id="testNotStarted" class="form-card">
+            <h4 class="mb-4">🎯 Test rejimini tanlang</h4>
+            <p style="color: #666; margin: 20px 0;">Qanday usulda o'rganmoqchisiz?</p>
+
+            <div class="button-group">
+                <button class="btn-add" onclick="startFlipMode()" style="width: auto; flex: 1; max-width: 250px;">
+                    <i class="fas fa-sync"></i> Kartani aylantirish
+                </button>
+                <button class="btn-add" onclick="startMultipleChoice()" style="width: auto; flex: 1; max-width: 250px;">
+                    <i class="fas fa-question-circle"></i> Variantlarni tanlash
+                </button>
+            </div>
+        </div>
+
+        <div id="flipMode" style="display:none;">
+            <div class="progress-info">
+                <div><span style="color: #4f46e5; font-weight: 700;">📊 Kartalar:</span> <strong id="flipCounter" style="color: #4CAF50;">0/0</strong></div>
+                <div><span style="color: #04bd23; font-weight: 700;">✅ To'g'ri:</span> <strong id="flipCorrect" style="color: #4CAF50;">0</strong></div>
+                <div><span style="color: #f50808; font-weight: 700;">❌ Xato:</span> <strong id="flipWrong" style="color: #f5576c;">0</strong></div>
+            </div>
+
+            <div class="card-container">
+                <div class="flip-card" id="flipCard" onclick="toggleFlip()">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div>
+                                <div id="flipFront">Kartani bosing</div>
+                                <div class="flip-hint">👆 Bosing!</div>
+                            </div>
+                        </div>
+
+                        <div class="flip-card-back">
+                            <div>
+                                <div id="flipBack">Ma'nosi</div>
+                                <div class="flip-hint">👆 Bosing!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <div class="button-group">
+                    <button class="btn-add" onclick="markFlipCorrect()" style="width: auto; flex: 1; max-width: 200px;">
+                        <i class="fas fa-check"></i> Bilaman
+                    </button>
+                    <button class="btn-add" onclick="markFlipWrong()" style="width: auto; flex: 1; max-width: 200px; background: #f5576c;">
+                        <i class="fas fa-times"></i> Bilmayman
+                    </button>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn-add" onclick="endTest()" style="background: #666; max-width: 300px; margin: 0 auto;">
+                    <i class="fas fa-stop-circle"></i> Testni tugatish
+                </button>
+            </div>
+        </div>
+
+        <div id="multipleChoiceMode" style="display:none;">
+            <div class="progress-info">
+                <div>
+                    <i class="fas fa-chart-bar" style="color: #4f46e5; margin-right: 8px;"></i>
+                    <span class="label-blue">Kartalar:</span>
+                    <strong id="mcCounter" style="color: #4f46e5; font-weight: 800;">0/0</strong>
+                </div>
+
+                <div>
+                    <i class="fas fa-check-circle" style="color: #04bd23; margin-right: 8px;"></i>
+                    <span class="label-blue">To'g'ri:</span>
+                    <strong id="mcCorrect" style="color: #04bd23; font-weight: 800;">0</strong>
+                </div>
+
+                <div>
+                    <i class="fas fa-times-circle" style="color: #f50808; margin-right: 8px;"></i>
+                    <span class="label-blue">Xato:</span>
+                    <strong id="mcWrong" style="color: #f50808; font-weight: 800;">0</strong>
+                </div>
+            </div>
+
+            <div class="test-card">
+                <div style="font-size: 0.95rem; color: #666; margin-bottom: 20px;">
+                    Quyidagi turkcha so'zning ma'nosi qaysi biri?
+                </div>
+
+                <div class="test-word" id="mcWord"></div>
+                <div class="test-options" id="mcOptions"></div>
+
+                <div class="button-group">
+                    <button class="btn-add" onclick="nextMCQuestion()" style="width: auto; flex: 1; max-width: 200px;">
+                        <i class="fas fa-arrow-right"></i> Keyingi
+                    </button>
+
+                    <button class="btn-add" onclick="endTest()" style="width: auto; flex: 1; max-width: 200px; background: #666;">
+                        <i class="fas fa-stop-circle"></i> Tugatish
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="testResults" style="display:none;">
+            <div class="results-card">
+                <h3>🎉 Test tugadi!</h3>
+                <div class="result-score" id="finalScore">0%</div>
+                <div class="result-text" id="finalMessage">Zo'r natija!</div>
+
+                <div id="detailResults" style="margin: 30px 0; font-size: 1.1rem; color: #666;">
+                    <p>✅ To'g'ri: <strong id="resultsCorrect">0</strong></p>
+                    <p>❌ Xato: <strong id="resultsWrong">0</strong></p>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-restart" onclick="goBackToTestSelect()">
+                        <i class="fas fa-redo"></i> Yana test
+                    </button>
+                    <button class="btn-restart" onclick="goToAddCards()">
+                        <i class="fas fa-plus"></i> So'z qo'shish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="manage" class="tab-pane">
+        <div class="form-card">
+            <h4 class="mb-4">⚙️ Kartalarni boshqarish</h4>
+            <p style="color: #666; margin-bottom: 20px;">Mavzular bo'yicha kartalarni yuklab olish yoki import qilish:</p>
+
+            <div class="button-group">
+                <button class="btn-menu" onclick="exportCurrentDay()" style="width: 100%; max-width: 350px;">
+                    <i class="fas fa-download"></i> Joriy mavzuni yuklab olish
+                </button>
+                <button class="btn-menu" onclick="exportAllDays()" style="width: 100%; max-width: 350px;">
+                    <i class="fas fa-download"></i> Hammasini yuklab olish
+                </button>
+            </div>
+
+            <div style="margin: 20px 0; border-top: 2px solid #e2e8f0; padding-top: 20px;">
+                <button class="btn-menu" onclick="document.getElementById('importFile').click()" style="width: 100%; max-width: 350px;">
+                    <i class="fas fa-upload"></i> Kartalarni yuklash
+                </button>
+                <input type="file" id="importFile" style="display:none;" onchange="importData()">
+            </div>
+
+            <div style="margin: 20px 0; border-top: 2px solid #e2e8f0; padding-top: 20px;">
+                <button class="btn-menu" onclick="deleteCurrentDay()" style="width: 100%; max-width: 350px; background: #f5576c; color: white; border-color: #f5576c;">
+                    <i class="fas fa-trash"></i> Joriy mavzuni o'chirish
+                </button>
+            </div>
+
+            <div style="margin: 20px 0; border-top: 2px solid #e2e8f0; padding-top: 20px;">
+                <button class="btn-menu" onclick="clearAllData()" style="width: 100%; max-width: 350px; background: #e63946; color: white; border-color: #e63946;">
+                    <i class="fas fa-exclamation-triangle"></i> Hammasini o'chirish
+                </button>
+            </div>
+        </div>
+
+        <div class="form-card" style="margin-top: 30px;">
+            <h5 class="mb-3">📊 Statistika</h5>
+            <div id="statsContent" style="color: #666;">
+                <p>Jami mavzular: <strong id="totalDays">0</strong></p>
+                <p>Jami so'zlar: <strong id="totalWords">0</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+
+<script>
+let flashcards = {};
+let currentTopic = null;
+let currentTestMode = null;
+let currentCardIndex = 0;
+let testCorrect = 0;
+let testWrong = 0;
+let isFlipped = false;
+
+function loadFlashcards() {
+    const saved = localStorage.getItem('flashcards');
+    if (saved) {
+        flashcards = JSON.parse(saved);
+        const topics = Object.keys(flashcards);
+        currentTopic = topics.length > 0 ? topics[0] : null;
+    } else {
+        flashcards = {};
+        currentTopic = null;
+    }
+
+    updateTopicSelector();
+    updateCardsList();
+}
+
+function saveFlashcards() {
+    localStorage.setItem('flashcards', JSON.stringify(flashcards));
+    updateTopicSelector();
+    updateCardsList();
+    updateStats();
+}
+
+function updateTopicSelector() {
+    const dayList = document.getElementById('dayList');
+    dayList.innerHTML = '';
+
+    const sortedTopics = Object.keys(flashcards).sort();
+
+    if (sortedTopics.length === 0) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.style.cssText = 'text-align: center; color: #666; font-style: italic; padding: 20px;';
+        emptyMsg.textContent = 'Hali mavzular yo\'q. "Yangi mavzu" tugmasini bosing.';
+        dayList.appendChild(emptyMsg);
+        return;
+    }
+
+    sortedTopics.forEach(topic => {
+        const btn = document.createElement('button');
+        btn.className = `day-btn ${topic === currentTopic ? 'active' : ''}`;
+        btn.textContent = topic;
+        btn.onclick = () => selectTopic(topic);
+        dayList.appendChild(btn);
+    });
+}
+
+function selectTopic(topic) {
+    currentTopic = topic;
+    updateTopicSelector();
+    updateCardsList();
+
+    document.getElementById('currentDayDisplay').textContent = topic;
+    document.getElementById('selectedDayName').textContent = topic;
+
+    resetTest();
+    updateTabStates();
+}
+
+function createNewTopic() {
+    const topicName = prompt('Yangi mavzu nomini kiriting (masalan: "1-Mavzu", "Fe\'llar", "Oila"):');
+    if (!topicName || topicName.trim() === '') return;
+
+    const trimmedName = topicName.trim();
+
+    if (flashcards[trimmedName]) {
+        alert(`"${trimmedName}" mavzusi allaqachon mavjud!`);
+        return;
+    }
+
+    flashcards[trimmedName] = [];
+    saveFlashcards();
+    selectTopic(trimmedName);
+    alert(`✅ "${trimmedName}" mavzusi yaratildi!`);
+}
+
+function addCard() {
+    if (!currentTopic) {
+        alert('Avval mavzu yarating va tanlang!');
+        return;
+    }
+
+    const turkishWord = document.getElementById('turkishWord').value.trim();
+    const uzbekWord = document.getElementById('uzbekWord').value.trim();
+
+    if (!turkishWord || !uzbekWord) {
+        alert('Iltimos, barcha maydonlarni to\'ldiring!');
+        return;
+    }
+
+    if (!flashcards[currentTopic]) {
+        flashcards[currentTopic] = [];
+    }
+
+    flashcards[currentTopic].push({
+        id: Date.now(),
+        turkish: turkishWord,
+        uzbek: uzbekWord,
+        createdAt: new Date().toLocaleTimeString('uz-UZ')
+    });
+
+    saveFlashcards();
+
+    document.getElementById('turkishWord').value = '';
+    document.getElementById('uzbekWord').value = '';
+
+    const msg = document.getElementById('successMsg');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 2000);
+}
+
+function deleteCard(id) {
+    if (confirm('O\'chirmoqchimisiz?')) {
+        flashcards[currentTopic] = flashcards[currentTopic].filter(c => c.id !== id);
+        saveFlashcards();
+    }
+}
+
+function updateCardsList() {
+    const list = document.getElementById('cardsList');
+    const myCardsList = document.getElementById('myCardsList');
+    const noCardsAdd = document.getElementById('noCardsAdd');
+    const noCards = document.getElementById('noCards');
+    const dayCardCount = document.getElementById('dayCardCount');
+    const totalCards = document.getElementById('totalCards');
+
+    list.innerHTML = '';
+    myCardsList.innerHTML = '';
+
+    const cards = flashcards[currentTopic] || [];
+    const count = cards.length;
+
+    dayCardCount.textContent = `📝 ${count}`;
+    totalCards.textContent = count;
+
+    if (count === 0) {
+        noCardsAdd.style.display = 'block';
+        noCards.style.display = 'block';
+    } else {
+        noCardsAdd.style.display = 'none';
+        noCards.style.display = 'none';
+    }
+
+    
+
+    myCardsList.innerHTML = `
+        <div class="empty-state">
+            <div class="empty-state-icon">🔒</div>
+            <div class="empty-state-text">
+                Kartalar yashirilgan. Test bo'limida ishlatishingiz mumkin.
+            </div>
+        </div>
+    `;
+}
+
+function updateTabStates() {
+    const tabs = document.querySelectorAll('.btn-menu');
+    tabs.forEach(tab => {
+        const onclickText = tab.getAttribute('onclick') || '';
+        const isRestricted = onclickText.includes("my-cards") || onclickText.includes("test") || onclickText.includes("add-cards");
+
+        if (currentTopic === null && isRestricted) {
+            tab.style.opacity = '0.5';
+            tab.style.cursor = 'not-allowed';
+        } else {
+            tab.style.opacity = '1';
+            tab.style.cursor = 'pointer';
+        }
+    });
+}
+
+function startFlipMode() {
+    const cards = flashcards[currentTopic];
+    if (!cards || cards.length === 0) {
+        alert('Bu mavzuga so\'z qo\'shilmagan!');
+        return;
+    }
+
+    currentTestMode = 'flip';
+    currentCardIndex = 0;
+    testCorrect = 0;
+    testWrong = 0;
+    isFlipped = false;
+
+    document.getElementById('testNotStarted').style.display = 'none';
+    document.getElementById('flipMode').style.display = 'block';
+
+    showFlipCard();
+}
+
+function showFlipCard() {
+    const cards = flashcards[currentTopic];
+
+    if (currentCardIndex >= cards.length) {
+        endTest();
+        return;
+    }
+
+    const card = cards[currentCardIndex];
+    isFlipped = false;
+
+    document.getElementById('flipCard').classList.remove('flipped');
+    document.getElementById('flipFront').textContent = card.turkish;
+    document.getElementById('flipBack').textContent = card.uzbek;
+
+    updateFlipCounter();
+}
+
+function toggleFlip() {
+    const card = document.getElementById('flipCard');
+    card.classList.toggle('flipped');
+    isFlipped = !isFlipped;
+}
+
+function markFlipCorrect() {
+    testCorrect++;
+    currentCardIndex++;
+    showFlipCard();
+}
+
+function markFlipWrong() {
+    testWrong++;
+    currentCardIndex++;
+    showFlipCard();
+}
+
+function updateFlipCounter() {
+    const total = flashcards[currentTopic].length;
+    document.getElementById('flipCounter').textContent = `${currentCardIndex + 1 > total ? total : currentCardIndex + 1}/${total}`;
+    document.getElementById('flipCorrect').textContent = testCorrect;
+    document.getElementById('flipWrong').textContent = testWrong;
+}
+
+function startMultipleChoice() {
+    const cards = flashcards[currentTopic];
+    if (!cards || cards.length === 0) {
+        alert('Bu mavzuga so\'z qo\'shilmagan!');
+        return;
+    }
+
+    currentTestMode = 'mc';
+    currentCardIndex = 0;
+    testCorrect = 0;
+    testWrong = 0;
+
+    document.getElementById('testNotStarted').style.display = 'none';
+    document.getElementById('multipleChoiceMode').style.display = 'block';
+
+    showMCQuestion();
+}
+
+function showMCQuestion() {
+    const cards = flashcards[currentTopic];
+
+    if (currentCardIndex >= cards.length) {
+        endTest();
+        return;
+    }
+
+    const currentCard = cards[currentCardIndex];
+    document.getElementById('mcWord').textContent = currentCard.turkish;
+
+    let options = [currentCard.uzbek];
+
+    const wrongAnswers = cards
+        .filter(c => c.id !== currentCard.id)
+        .map(c => c.uzbek)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+    options = [...options, ...wrongAnswers].sort(() => Math.random() - 0.5);
+
+    const optionsHTML = options.map(opt => `
+        <div class="test-option" onclick="checkMCAnswer(this, '${encodeURIComponent(opt)}', '${encodeURIComponent(currentCard.uzbek)}')">
+            ${opt}
+        </div>
+    `).join('');
+
+    document.getElementById('mcOptions').innerHTML = optionsHTML;
+    updateMCCounter();
+}
+
+function checkMCAnswer(element, selectedEncoded, correctEncoded) {
+    const selected = decodeURIComponent(selectedEncoded);
+    const correct = decodeURIComponent(correctEncoded);
+
+    const options = document.querySelectorAll('.test-option');
+    options.forEach(opt => opt.style.pointerEvents = 'none');
+
+    if (selected === correct) {
+        element.classList.add('correct');
+        testCorrect++;
+    } else {
+        element.classList.add('wrong');
+        options.forEach(opt => {
+            if (opt.textContent.trim() === correct) {
+                opt.classList.add('correct');
+            }
+        });
+        testWrong++;
+    }
+
+    updateMCCounter();
+}
+
+function nextMCQuestion() {
+    currentCardIndex++;
+    showMCQuestion();
+}
+
+function updateMCCounter() {
+    const total = flashcards[currentTopic].length;
+    document.getElementById('mcCounter').textContent = `${currentCardIndex + 1 > total ? total : currentCardIndex + 1}/${total}`;
+    document.getElementById('mcCorrect').textContent = testCorrect;
+    document.getElementById('mcWrong').textContent = testWrong;
+}
+
+function endTest() {
+    const total = testCorrect + testWrong;
+    const percentage = total === 0 ? 0 : Math.round((testCorrect / total) * 100);
+
+    document.getElementById('flipMode').style.display = 'none';
+    document.getElementById('multipleChoiceMode').style.display = 'none';
+    document.getElementById('testResults').style.display = 'block';
+
+    document.getElementById('finalScore').textContent = `${percentage}%`;
+    document.getElementById('resultsCorrect').textContent = testCorrect;
+    document.getElementById('resultsWrong').textContent = testWrong;
+
+    let message = '';
+    if (percentage === 100) {
+        message = '🎉 Zo\'r! Hammasini to\'g\'ri topdingiz!';
+    } else if (percentage >= 80) {
+        message = '👏 Ajoyib natija!';
+    } else if (percentage >= 60) {
+        message = '💪 Yaxshi! Davom eting!';
+    } else {
+        message = '📚 Yana mashq qiling!';
+    }
+
+    document.getElementById('finalMessage').textContent = message;
+}
+
+function resetTest() {
+    currentTestMode = null;
+    currentCardIndex = 0;
+    testCorrect = 0;
+    testWrong = 0;
+    isFlipped = false;
+
+    document.getElementById('testNotStarted').style.display = 'block';
+    document.getElementById('flipMode').style.display = 'none';
+    document.getElementById('multipleChoiceMode').style.display = 'none';
+    document.getElementById('testResults').style.display = 'none';
+}
+
+function goBackToTestSelect() {
+    resetTest();
+}
+
+function goToAddCards() {
+    showTab('add-cards', document.querySelector('.btn-menu'));
+}
+
+function exportCurrentDay() {
+    const cards = flashcards[currentTopic];
+    if (!cards || cards.length === 0) {
+        alert('Bu mavzuga so\'z qo\'shilmagan!');
+        return;
+    }
+
+    const data = JSON.stringify({ [currentTopic]: cards }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `flashcards_${currentTopic}.json`;
+    link.click();
+}
+
+function exportAllDays() {
+    if (Object.keys(flashcards).length === 0) {
+        alert('Hali kartalar yo\'q!');
+        return;
+    }
+
+    const data = JSON.stringify(flashcards, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `flashcards_all_${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+}
+
+function importData() {
+    const file = document.getElementById('importFile').files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (typeof imported === 'object') {
+                Object.assign(flashcards, imported);
+                saveFlashcards();
+                alert('✅ Kartalar yuklandi!');
+            }
+        } catch (error) {
+            alert('❌ Xato: Fayl to\'g\'ri emas!');
+        }
+    };
+    reader.readAsText(file);
+}
+
+function deleteCurrentDay() {
+    if (!currentTopic) return;
+
+    if (confirm(`"${currentTopic}" mavzusidagi hammasini o'chirmoqchimisiz?`)) {
+        delete flashcards[currentTopic];
+        const topics = Object.keys(flashcards);
+
+        if (topics.length > 0) {
+            currentTopic = topics[0];
+            selectTopic(currentTopic);
+        } else {
+            currentTopic = null;
+            updateTopicSelector();
+            updateCardsList();
+            updateTabStates();
+        }
+
+        saveFlashcards();
+        alert('✅ O\'chirildi!');
+    }
+}
+
+function clearAllData() {
+    if (confirm('Haqiqatan ham HAMMASINI o\'chirmoqchimisiz?')) {
+        flashcards = {};
+        currentTopic = null;
+        saveFlashcards();
+        updateCardsList();
+        updateTabStates();
+        alert('✅ Hammasi o\'chirildi!');
+    }
+}
+
+function updateStats() {
+    const totalDays = Object.keys(flashcards).length;
+    let totalWords = 0;
+
+    Object.values(flashcards).forEach(day => {
+        totalWords += day.length;
+    });
+
+    document.getElementById('totalDays').textContent = totalDays;
+    document.getElementById('totalWords').textContent = totalWords;
+}
+
+function showTab(tabName, btnElement) {
+    if (currentTopic === null && (tabName === 'my-cards' || tabName === 'test' || tabName === 'add-cards')) {
+        alert('Avval mavzu yarating va tanlang!');
+        return;
+    }
+
+    document.querySelectorAll('.tab-pane').forEach(tab => {
+        tab.classList.remove('active');
+    });
+
+    document.querySelectorAll('.btn-menu').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    document.getElementById(tabName).classList.add('active');
+    if (btnElement) btnElement.classList.add('active');
+
+    if (tabName !== 'test') {
+        resetTest();
+    }
+}
+
+window.addEventListener('load', () => {
+    loadFlashcards();
+    updateStats();
+    document.getElementById('currentDayDisplay').textContent = currentTopic || 'Mavzu tanlanmagan';
+    document.getElementById('selectedDayName').textContent = currentTopic || 'Mavzu tanlanmagan';
+    updateTabStates();
+});
+</script>
+
+</body>
+</html>

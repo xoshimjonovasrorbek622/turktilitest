@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Turk tili so'z boyligi testi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f0f2f5; padding: 15px 0 50px 0; }
+    .quiz-card { border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+    /* TUZATILGAN QISM: SCROLL ISHLASHI UCHUN */
+    .set-selector-wrapper {
+      display: flex;
+      flex-wrap: nowrap; /* Tugmalar pastga tushib ketmasligi uchun */
+      overflow-x: auto;
+      gap: 10px;
+      padding: 15px;
+      -webkit-overflow-scrolling: touch; /* iPhone/iOS uchun yumshoq scroll */
+      scrollbar-width: none; /* Firefox uchun scrollbarni yashirish */
+    }
+
+    /* Tugmalar qisqarib ketmasligi uchun */
+    .set-selector-wrapper button {
+      flex: 0 0 auto;
+    }
+
+    .set-selector-wrapper::-webkit-scrollbar { display: none; } /* Chrome/Safari uchun scrollbarni yashirish */
+
+    .word-box { background: #f8f9fa; border-radius: 15px; padding: 30px 15px; margin-bottom: 20px; border: 2px dashed #dee2e6; }
+    .target-word { font-size: 2rem; font-weight: 800; color: #0d6efd; display: block; word-break: break-word; }
+    .opt-btn { padding: 12px; font-weight: 600; border-radius: 12px; border: 2px solid #f1f3f5; background: white; width: 100%; margin-bottom: 8px; }
+    .correct { background-color: #198754 !important; color: white !important; border-color: #198754 !important; }
+    .wrong { background-color: #dc3545 !important; color: white !important; border-color: #dc3545 !important; }
+    .active-set { background-color: #0d6efd !important; color: white !important; }
+    .card-header a {
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.card-header a:hover {
+  background-color: #6c757d;
+  color: white;
+}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card quiz-card">
+    <div class="card-header bg-white border-0 pt-3">
+  <div class="d-flex justify-content-start mb-2">
+    <a href="index.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door-fill me-1" viewBox="0 0 16 16">
+        <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
+      </svg>
+      Asosiy sahifa
+    </a>
+  </div>
+
+  <h4 class="text-center fw-bold">Turk tili testi</h4>
+  <div class="set-selector-wrapper" id="set-selector">
+    </div>
+</div>
+
+    <div class="card-body p-3">
+      <div class="d-flex justify-content-between mb-2 fw-bold small">
+        <span class="text-secondary" id="counter-label">1/10</span>
+        <span class="text-primary" id="score-label">Ball: 0</span>
+      </div>
+      <div class="progress mb-3" style="height: 8px;">
+        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-fill"></div>
+      </div>
+
+      <div class="word-box text-center" onclick="speak()">
+        <span class="target-word" id="target-word">Yuklanmoqda...</span>
+        <p class="text-muted mb-0 mt-2 small">🔊 Eshitish uchun bosing</p>
+      </div>
+
+      <div id="options-grid"></div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-warning flex-fill fw-bold text-white" id="hint-btn">🔍 Tekshirish</button>
+        <button class="btn btn-primary flex-fill fw-bold" id="next-btn">Keyingi ➡️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// SO'ZLAR BAZASI (Avvalgi ma'lumotlaringiz saqlandi)
+const allSets = [
+    // YANGI SO'ZLAR TO'PLAMI (Unit 1)
+[
+    ['arkadaş', 'örtoq, döst (oshna)'], ['anneler günü', 'onalar kuni'], ['Afrika', 'Afrika'],
+    ['ağustos', 'avgust'], ['akşam', 'oqshom'], ['aktör', 'aktyor'], ['Alman', 'nemis'],
+    ['Almanya', 'Germanya'], ['Amerika', 'Amerika'], ['araba', 'mashina (avtomobil)'],
+    ['ad (isim)', 'ism, ot, nom'], ['ağaç', 'daraxt'], ['alkol', 'alkagol'], ['avukat', 'advokat'],
+    ['aralık', 'dekabr'], ['arap', 'arab'], ['Arnavut', 'Albaniya'], ['Arnavutluk', 'Albaniyalik'],
+    ['Avusturya', 'Avstriya'], ['Avustralya', 'Avstralya'], ['az', 'oz, kam'], ['baba', 'ota, dada'],
+    ['bahçe', 'boğ'], ['balık', 'baliq'], ['balkon', 'balkon'], ['banka', 'bank'],
+    ['bardak', 'stakan'], ['banyo', 'vanna'], ['bay', 'janob'], ['bayan', 'xonim'],
+    ['bayram', 'bayram'], ['bebek', 'chaqaloq'], ['bey', 'janob'], ['beyaz', 'oq'],
+    ['bilet', 'bilet, chipta'], ['bilgisayar', 'kompyuter'], ['bulaşık', 'yuvilmagan idish tovoq'],
+    ['büro', 'ofis, buyro'], ['büyük', 'katta'], ['cami', 'masjid'], ['cetvel', 'chizğich'],
+    ['cevap', 'javob'], ['ceviz', 'yonğoq'], ['cuma', 'juma'], ['cumartesi', 'shanba'],
+    ['çalışma odası', 'ish qiladigan xona'], ['çamaşır', 'yuvilgan, yuvilishi kerak bölgan kiyimlar (kir)'],
+    ['çamaşır odası', 'kirxona'], ['çanta', 'sumka'], ['çarşamba', 'chorshanba'],
+    ['çarşı', 'bozor, guzargoh'], ['çay', 'choy'], ['çiçek', 'gül'], ['Çin', 'Xitoy'],
+    ['Çinli', 'xitoylik'], ['çocuk', 'bola'], ['çocuk odası', 'bolalar xonasi'], ['çok', 'köp'],
+    ['defter', 'daftar'], ['deniz', 'dengiz'], ['ders', 'dars'], ['doğum günü', 'tuğilgan kun'],
+    ['doktor', 'shifokor'], ['dolap', 'shkaf'], ['düğün', 'töy'], ['eczane', 'dorixona'],
+    ['ekim', 'oktyabr'], ['ekmek', 'non'], ['elbise', 'köylak (ayollar köylagi)'],
+    ['elma', 'olma'], ['erkek', 'erkak (öğil bola)'], ['ev', 'uy'], ['eylül', 'sentyabr'],
+    ['fare', 'sichqon'], ['fındık', 'findiq yonğog’i, yeryong’oq'], ['fırça', 'chötka'],
+    ['film', 'film'], ['Fransa', 'Fransiya'], ['futbolcu', 'fudbolchi'], ['garaj', 'garaj'],
+    ['garson', 'ofitsant'], ['göz', 'köz'], ['gri', 'kulrang'], ['gül', 'atirgul'],
+    ['güzel', 'chiroyli'], ['Güney Amerika', 'Janubiy Amerika'],
+    ['hâl', '1.hol-ahvol 2.usti yopiq bozor, 3.kuch, quvvat'], ['halı', 'gilam'],
+    ['hanım', 'xonim'], ['hastalık', 'kasallik'], ['havuç', 'sabzi'], ['hayal', 'hayol, röyo'],
+    ['haziran', 'iyun'], ['hemşire', 'hamshira (erkaklarga nisbatan ham ishlatiladi)'],
+    ['hiç', 'hech, umuman yöqlik ma’nosida'], ['ıspanak', 'ismaloq'], ['ızgara', 'mangal, qo’r'],
+    ['ideal', 'ideal, mukammal ma’nosida'], ['ilkbahar', 'bahor'], ['inek', 'sigir'],
+    ['İngiliz', 'ingiliz'], ['İngiltere', 'Angliya'], ['insan', 'inson'], ['İran', 'Eron'],
+    ['İranlı', 'eronlik'], ['İspanya', 'İspanya'], ['iş', 'ish, yumush'], ['İtalya', 'Italya']
+],
+[
+    ['Japonya', 'Japonya'], ['jeton', 'jeton'], ['jilet', 'ustara'], ['kadın', 'ayol, xotin'],
+    ['kafe', 'kafe'], ['kahve', 'qahva'], ['kahverengi', 'qahvarangi, jigarrang'],
+    ['kalabalık', 'gavjum, tiqilinch'], ['kalem', 'ruchka, qalam'], ['kurşun kalem', 'qalam'],
+    ['kalp', 'yurak, qalb'], ['kapı', 'eshik'], ['kasım', 'noyabr'], ['kedi', 'mushuk'],
+    ['kırmızı', 'qizil'], ['kış', 'qish'], ['kız', 'qiz'], ['kira', 'ijara'], ['kişi', 'kishi'],
+    ['kitap', 'kitob'], ['koltuk', 'orom kursi, kreslo'], ['Kore', 'Koreya'], ['köpek', 'it'],
+    ['köy', 'qishloq'], ['kulaklık', 'naushnik'], ['kuş', 'qush'], ['kutu', 'quti'],
+    ['Kuzey Amerika', 'Shimoliy Amerika'], ['kütüphane', 'kutubxona'], ['lacivert', 'töq kök'],
+    ['lale', 'lola'], ['limon', 'limon'], ['lokanta', 'oshxona (kichik ovqatlanish joyi)'],
+    ['lütfen', 'iltimos'], ['mağaza', 'magazin, do’kon'], ['makas', 'qaychi'],
+    ['Malezya', 'Malayziya'], ['Malezyalı', 'Malayziyali'], ['mart', 'mart'], ['masa', 'stol'],
+    ['mavi', 'moviy'], ['mayıs', 'may'], ['merdiven', 'zina, narvon'], ['meşgul', 'band'],
+    ['metro', 'metro'], ['millet', 'millat'], ['misal', 'misol, örnak'], ['mor', 'siyohrang'],
+    ['mutfak', 'oshxona'], ['mühendis', 'muhandis (injiner)'], ['nar', 'anor'],
+    ['Nijerya', 'Nigerya'], ['Nisan', 'aprel'], ['numara', 'raqam'], ['ocak', 'yanvar, o’choq'],
+    ['oda', 'xona'], ['orman', 'o’rmon'], ['otel', 'mehmonxona'], ['otobüs', 'avtobus'],
+    ['öğrenci', 'talaba, öquvchi'], ['öğretmen', 'öqituvchi'], ['örnek', 'örnak, misol (masalan)'],
+    ['paket', 'paket'], ['Pakistan', 'Pokiston'], ['Pakistanlı', 'Pokistonli'], ['para', 'pul'],
+    ['park', 'park'], ['patates', 'kartoshka'], ['pazar', 'yakshanba'], ['pazartesi', 'dushanba'],
+    ['pembe', 'pushti'], ['pencere', 'deraza'], ['Perşembe', 'payshanba'], ['petrol', 'benzin'],
+    ['piyano', 'fortepiano'], ['polis', 'politsiya'], ['portakal', 'apelsin'], ['postacı', 'pochtachi'],
+    ['radyo', 'radio'], ['resim', 'rasm'], ['rol', 'röl (aktiyorlar uchun ishlatiladi)'],
+    ['roman', 'rimlik'], ['Rusya', 'Rossiya'], ['saat', 'soat'], ['sabah', 'tong'], ['saç', 'soch'],
+    ['salı', 'seshanba'], ['salon', 'zal, salon'], ['sandalye', 'stul'], ['sembol', 'ramz, belgi, simvol'],
+    ['seyahat', 'sayohat'], ['sıra', 'navbat, parta, qator'], ['silgi', 'öchirğich'],
+    ['sokak', 'köcha'], ['sonbahar', 'kuz'], ['soru', 'savol'], ['sorun', 'mammo'],
+    ['sözlük', 'luğat'], ['Suriye', 'Suriya'], ['şarkıcı', 'qöshiqchi'], ['şemsiye', 'soyabon (zontik)'],
+    ['şişe', 'shisha, (baklashkaga nisbatan ham ishlatiladi)'], ['şubat', 'fevral'],
+    ['tahta', 'doska, taxta'], ['tavuk', 'tovuq'], ['telefon', 'telefon'], ['temiz', 'toza'],
+    ['temmuz', 'iyul'], ['top', 'koptok (top mingtalik…)'], ['turist', 'turist'],
+    ['turuncu', 'apelsinrang'], ['Türkiye', 'Turkiya'], ['uçak', 'samalyot'], ['uçurtma', 'varrak'],
+    ['üzüm', 'uzum'], ['vagon', 'vagon'], ['vazo', 'vaza'], ['yabancı', 'begona, chet-ellik, xorijiy']
+    ],
+[
+    ['yatak odası', 'yotoqxona'], ['yaz', 'yoz'], ['yemek', 'ovqat, yemoq'], ['yeni', 'yangi'],
+    ['yeşil', 'yashil'], ['yeni yıl', 'yangi yil'], ['yıldız', 'yuldiz'], ['yüzük', 'uzuk'],
+    ['zeytin', 'zaytun'], ['zürafa', 'jirafa'],
+
+    // FİİLLER (Fe'llar)
+    ['açmak', 'ochmoq'], ['bakmak', 'boqmoq, qaramoq'], ['cevap vermek', 'javob bermoq'],
+    ['dinlemek', 'tinglamoq'], ['etmek', 'etmoq'], ['gelmek', 'kelmoq'], ['görüşmek', 'körishmoq'],
+    ['kapatmak', 'yopmoq, berkitmoq'], ['okumak', 'öqimoq'], ['olmak', 'bölmoq'],
+    ['tamamlamak', 'tamomlamoq'], ['tekrar etmek', 'takrorlamoq'], ['yazmak', 'yozmoq'],
+
+    // KALIP İFADELER (Qolip iboralar)
+    ['affedersiniz', 'kechirasiz'], ['afiyet olsun', 'yoqimli ishtaha, osh bölsin'],
+    ['bol şanslar', 'omad yor bölsin'], ['çok yaşa', 'soğ böl, köp yasha'],
+    ['geçmiş olsun', 'ötgani rost bölsin (körgan kechirganing shu bölsin)'],
+    ['görüşürüz', 'körishguncha'], ['görüşmek üzere', 'körishguncha'], ['güle güle', 'xayr'],
+    ['günaydın', 'xayrli tong'], ['hoş bulduk', 'xush kördik'], ['hoş geldin', 'xush kelibsiz'],
+    ['hoşça kal', 'yaxshi qol'], ['lütfen', 'iltimos'], ['merhaba', 'salom (hello)'],
+    ['özür dilerim', 'kechiring, uzr sörayman'], ['rica ederim', 'arzimaydi'],
+    ['tamam', 'böldi, xöp, tamom'], ['tebrikler', 'tabriklamoq, qutlamoq (congratulate)'],
+    ['üzgünüm', 'xafaman (xafa bölmoq)']
+],
+    // YANGI SO'ZLAR TO'PLAMI (Unit 2)
+[
+    ['aç', 'och, (och=qornim och(sifat))'], ['açık', 'ochiq'], ['adres', 'manzil (adres)'],
+    ['akşam', 'oqshom'], ['alışveriş', 'bozor qilish, xarid qilmoq'],
+    ['alışveriş merkezi', 'savdo markazi'], ['alt', 'tag, ost'], ['anahtar', 'kalit'],
+    ['artı', 'qöshuv ishorati (+)'], ['aşçı', 'oshpaz'], ['avukat', 'advakat'], ['ay', 'oy'],
+    ['banka', 'bank'], ['bekar', 'turmush qurmagan, bo’ydoq'], ['bilet', 'bilet, chipta'],
+    ['bina', 'bino'], ['birçok', 'birqancha'], ['boş', 'bösh'], ['bozuk', 'buzuq'],
+    ['bölüm', 'bölim'], ['bugün', 'bugun'], ['burada', 'bu yerda'], ['bütün', 'butun'],
+    ['büyük', 'katta'], ['cesur', 'jasur'], ['ciddi', 'jiddiy'], ['çalışkan', 'mehnatkash'],
+    ['çarpı', 'köpatirish ishorati (x)'], ['çirkin', 'xunik'], ['çöp kutusu', 'axlat idishi'],
+    ['çünkü', 'chunki'], ['dağınık', 'tözğigan, tartibsiz'], ['dar', 'tor'], ['dergi', 'jurnal'],
+    ['dikkatli', 'diqqatli'], ['dikkatsiz', 'dikkatsiz, beparvo'], ['doğru', 'töğri'],
+    ['doğum tarihi', 'tuğilgan sanasi'], ['doktor', 'shifokor'], ['dolu', 'töla'],
+    ['domates', 'pamidor'], ['dosya', 'hujjat, fayl'], ['durak', 'bekat'], ['duvar', 'devor'],
+    ['düzenli', 'tartibli'], ['eczacı', 'dorixonachi'], ['eğlenceli', 'qiziqarli'],
+    ['eksi', 'ayiruv ishorati (-)'], ['eski', 'eski, yangi emas'], ['eşya', 'ashyo, narsa'],
+    ['evli', 'turmush qurgan, oilali'], ['fakir', 'faqir, kambağal'], ['fark', 'farq'],
+    ['fırın', 'qandolat va non pishiriladigan pech (duxopka)'], ['form', 'shakl'],
+    ['gazete', 'gazeta'], ['genç', 'yosh (yosh qiz-genç kız)'],
+    ['genellikle', 'odatda, umuman, asosan'], ['geniş', 'keng'], ['güçlü', 'kuchli'],
+    ['güçsüz', 'kuchsiz'], ['gün', 'kun'], ['gündüz', 'kunduz'], ['güvenli', 'ishonchli'],
+    ['hafta sonu', 'dam olish kunlari (shanba-yakshanba)'], ['hasta', 'kasal'],
+    ['hastane', 'kasalxona'], ['hemşire', 'hamshira'], ['her zaman', 'har vaqt'],
+    ['hızlı', 'tez'], ['hostes', 'styuardessa'], ['içecek', 'ichiladigan narsalar (suv, choy, ayron…)'],
+    ['istasyon', 'bekat, stansiya (tren istasyonu-poyezd bekati)'],
+    ['itfaiyeci', 'öt öchiruvchi'], ['kaç', 'necha, qancha'], ['kaçıncı', 'nechanchi'],
+    ['kantin', 'oshxona (universitet, litsey, maktablarning ovqat yeyiladigan oshxonasi)'],
+    ['kapalı', 'yopiq, berk (kapalı kız- örangan qiz)'],
+    ['kardeş', 'birodar, tuğishgan qarindosh, uka'], ['kasap', 'qassob'], ['kasiyer', 'kassir'],
+    ['kat', 'qavat'], ['kırmızı', 'qizil'], ['kısa', 'qisqa'], ['kıskanç', 'qizğanchiq, rashkchi'],
+    ['kibar', 'kibor, xushmuomala, mehribon, jentelmen'], ['kilo', 'kilo'], ['kirli', 'kir, iflos'],
+    ['kitaplık', 'kitob taxlanadigan javon, kitob orasiga qöyiladigan xatchöp'],
+    ['kolay', 'qulay, oson'], ['komik', 'komik, kulgili'], ['konuşkan', 'köp gapiradiga (sergap, ezma)']
+],
+[
+    ['koridor', 'zal, qator (koridor)'], ['kötü', 'yomon'], ['kuaför', 'sartarosh (salonchi)'],
+    ['kuyumcu', 'zargar'], ['küçük', 'kichik'], ['lamba', 'lampa, chiroq'], ['lig', 'liga'],
+    ['liste', 'röyxat'], ['mahalle', 'mahalla'],
+    ['manav', 'yetishtirilgan mahsulotlar dökoni (meva, sabzavot va ko’kat… sotadigan odam)'],
+    ['market', 'market'], ['mutfak', 'oshxona (evimizde iki mutfak var, biri yazlık, biri kışlık-uyimizda ikkita oshxona bor biri yozgi, biri qishki)'],
+    ['mutlu', 'xursand, baxtli'], ['mutsuz', 'xafa, baxtsiz'], ['nerede', 'qayerda'],
+    ['nesne', 'narsa(jonsiz)'], ['niçin', 'nima uchun'],
+    ['ocak', 'yanvar, o’choq, gaz plitasi (Ocağı söndür-gazni öchir)'], ['ofis', 'ofis'],
+    ['olimpiyat', 'olimpiada'], ['orada', 'u yerda'], ['öğleden sonra', 'tushdan keyin (abetdan keyin)'],
+    ['öğretmen', 'öqituvchi'], ['önemli', 'muhim, ahamiyatli'], ['önemsiz', 'muhim emas, ahamiyatsiz'],
+    ['pahalı', 'qimmat'], ['pastane', 'qandolat, tort va shirinliklar sotiladigan dökon'],
+    ['pembe', 'pushti'], ['polis', 'politsiya'], ['postane', 'pochtaxona'],
+    ['projektör', 'projektor (kuchli yoritgich chiroq)'], ['psikolog', 'psixolog'],
+    ['resepsiyonist', 'mehmonxonalarda reseptionda turadigan odam'], ['sağlam', 'soğlom'],
+    ['sabah', 'tong, saboh'], ['sakin', 'sokin'], ['sayı', 'raqam, sanoq'],
+    ['sehpa', 'uyda qahva ichiladigan stol (qahva stoli)'], ['sekreter', 'kotiba'],
+    ['semt', 'turar joy dahasi, guzargoh'], ['sessiz', 'ovozsiz, tinch'], ['sıcak', 'issiq'],
+    ['sıfat', 'sifat'], ['sinirli', 'asabiy'], ['soğuk', 'sovuq'], ['sokak', 'köcha'],
+    ['sosyal', 'ijtimoiy (sotsial)'], ['soyadı', 'familya'], ['şehir', 'shahar'],
+    ['şimdi', 'hozir'], ['şimdilik', 'hozircha'], ['şişman', 'semiz, baqaloq'],
+    ['tabak', 'tarelka (osh tovoq, lagan)'], ['tarih', 'tarix, sana'], ['tatil', 'tatil, dam olish'],
+    ['tehlikeli', 'tahlikali, xavfli'], ['tembel', 'ishyoqmas, tanbal, dangasa'], ['temiz', 'toza'],
+    ['temizlik görevlisi', 'tozalash xodimi'], ['tezgâhtar', 'sotuvchi, (savdo rastasiga ega odam, dökondor)'],
+    ['tuzlu', 'shör, tuzli'], ['ucuz', 'arzon'], ['uzak', 'uzoq'], ['üst', 'ust'], ['var', 'bor'],
+    ['veteriner', 'veterinar'], ['yakın', 'yaqin'], ['yanlış', 'xato'], ['yarışma', 'musobaqa'],
+    ['yastık', 'yostiq'], ['yaş', 'yosh (yaşın kaç?-yoshing nechida)'], ['yaşlı', 'qari'],
+    ['yavaş', 'sekin, asta'], ['yazı tahtası', 'doska'], ['yeni', 'yangi'], ['yer', 'yer'],
+    ['yıl', 'yil'], ['yiyecek', 'yegulik (chaynab yeyiladigan narsalarning barchasi)'],
+    ['yoğun', 'jadal, band (yoğun çalışıyorum-qölim qölimga tegmay ishlayapman)'],
+    ['yok', 'yöq'], ['yorgun', 'charchoq, charchagan (yorgunum-charchaganman)'],
+    ['yorucu', 'charchatuvchi'], ['yumuşak', 'yumshoq'], ['zamir', 'asosi, tag (olmosh söz turkumi ma’nosida keladi)'],
+    ['zayıf', 'ozğin, oriq'], ['zengin', 'boy'], ['zor', 'qiyin'],
+
+    // FİİLLER (Fe'llar)
+    ['aramak', 'qidirmoq, telefon qilmoq (anahtarımnı arıyorum-kalitimni qidiryapman, beni ara-menga telefon qil)']
+],
+// YANGI SO'ZLAR TO'PLAMI (Unit 3)
+[
+    ['açık büfe', 'ochiq bufet'], ['anne', 'ona'], ['aynı', 'ayni, bir xil'], ['bale', 'balet'],
+    ['bavul', 'chamadon'], ['berber', 'sartarosh (erkaklar)'], ['biletçi', 'chiptachi'],
+    ['bilgisayar oyunu', 'kompyuter öyini'], ['borç', 'qarz'], ['boş zaman', 'bosh vaqt'],
+    ['büfe', 'bufet'], ['cevap', 'javob'], ['dans', 'raqs'], ['değişik', 'özgacha, ğalati'],
+    ['dışarı', 'tashqari'], ['dizi', 'serial'], ['ekonomi', 'iqtisodiyot'],
+    ['erken', 'erta (erken dönmüşsün- erta qaytibsan)'], ['eski', 'eski'],
+    ['eş', 'turmush örtoq (ayol va erkak ikkalasiga ham ishaltiladi)'], ['ev hanımı', 'uy bekasi'],
+    ['fabrika', 'fabrika'], ['farklı', 'farqli'], ['fikir', 'fikr'], ['film', 'film'],
+    ['futbol', 'futbol'], ['futbol maçı', 'futbol öyini'], ['geç', 'kech (geç oldu-kech böldi)'],
+    ['gezi', 'sayr, sayohat'], ['gitar', 'gitara'], ['gösteri', 'tomosha'],
+    ['hafta içi', 'hafta ichi (dushanba-juma)'], ['hava', 'havo'], ['hayat', 'hayot'],
+    ['hazır', 'tayyor'], ['hediye', 'sovğa'], ['heyecanlı', 'hayajonli'], ['hiçbir zaman', 'hech qachon'],
+    ['hukuk', 'huquq'], ['içeri', 'ichkari'], ['iş yeri', 'ish joyi'], ['işadamı', 'tadbirkor (biznesmen)'],
+    ['işçi', 'ishchi'], ['kampus', 'lager, talabalar shaharchasi (Marmara universitesi kuzey kampusu- Marmara universiteti shimoliy korpusu)'],
+    ['kanepe', 'divan'], ['kebap', 'kabob'], ['kızgın', 'jahldor, badjahl'], ['konser', 'konsert'],
+    ['kuaför', 'sartarosh (ayollar)'], ['kulüp', 'klub'], ['litre', 'litr'],
+    ['maç', 'öyin (bugün maç var-bugun öyin bor)'], ['manikür', 'manikyur'], ['memur', 'ofitser'],
+    ['mp3 çalar', 'pleyer'], ['müsait', 'bösh, (mavjud)'], ['müşteri', 'mijoz'], ['müze', 'muzey'],
+    ['nefes', 'nafas'], ['normal', 'ortacha (normal)'], ['opera', 'opera'], ['öğlen', 'tush vaqti (abet)'],
+    ['öğrenci işleri', 'talaba ishlari bilan shuğillanadigan bölim (öğrenci işleri açık mı?)'],
+    ['pijama', 'pijamalar'], ['restoran', 'restorant'], ['resepsiyonist', 'qabulchi, resepshn'],
+    ['rezervasyon', 'band qilish, bron qilish'], ['röportaj', 'repartaj'], ['sabahları', 'ertalablari'],
+    ['sağlıklı', 'soğlom'], ['seans', 'seans'], ['sefer', 'safar'], ['sergi', 'körgazma'],
+    ['sinema', 'kino'], ['site', 'sayt'], ['şarkı', 'qöshiq'], ['şiir', 'she’r'],
+    ['terlik', 'shippak'], ['tiyatro', 'teatr'], ['tur', 'sayohat (yarın Konya turu başlayacak-ertaga Konya sayohat turi boshlanadi)'],
+    ['tür', 'xil, nav'], ['uygun', 'uyğun, muvofiq, mos'], ['vapur', 'kema (yölovchi tashiydigan dengiz usti kemalariga aytiladi)'],
+    ['yalan', 'yolğon'], ['yanlış', 'yanglish, xato'], ['yemekane', 'oshxona, ovqatlanadigan joy'],
+    ['yeni', 'yangi'], ['yolcu', 'yölovchi'], ['yorum', 'tarif, sharh, izoh'],
+    ['yurt', 'talabalar turar joyi'], ['zaman', 'vaqt']
+],
+[
+
+    // FİİLLER (Fe'llar)
+    ['açmak', 'ochmoq'], ['bol bol', 'möl-möl (köp-köp)'], ['inşallah', 'xudo xohlasa (inshaalloh)'],
+    ['açmak', 'ochmoq'], ['anlamak', 'tushunmoq, anglamoq'], ['bakmak', 'qaramoq'],
+    ['banyo yapmak', 'dush qabul qilmoq'], ['başlamak', 'boshlamoq'],
+    ['bayılmak', 'hushidan ketmoq (haddan ortiq yaxshi körmoq)'], ['beslenmek', 'boqilmoq, oziqlanmoq'],
+    ['bilmek', 'bilmoq'], ['binmek', 'minmoq'], ['biriktirmek', 'biriktirmoq, birlashtirmoq, yiğmoq (para biriktirmek-pul yiğmoq)'],
+    ['bitmek', 'bitmoq, tugamoq'], ['buluşmak', 'uchrashmoq'], ['çalışmak', 'ishlamoq'],
+    ['çıkmak', 'chiqmoq'], ['demek', 'demoq, söylamoq'], ['ders çalışmak', 'dars qilmoq'],
+    ['dinlemek', 'tinglamoq'], ['dinlenmek', 'dam olmoq'], ['dolaşmak', 'aylanib yurmoq'],
+    ['dönmek', 'qaytib kelmoq, qaytmoq'], ['durmak', 'turmoq, töxtamoq'], ['duş almak', 'dush olmoq'],
+    ['fotoğraf çekmek', 'rasm tushurmoq'], ['geçmek', 'ötmoq'], ['gezmek', 'kezmoq'],
+    ['girmek', 'kirmoq'], ['gitmek', 'ketmoq'], ['hazırlamak', 'tayyorlamoq'],
+    ['hazırlanmak', 'tayyorlanmoq, hozirlanmoq'], ['hoşlanmak', 'zavqlanmoq, ta’sirlanmoq'],
+    ['internete girmek', 'internetga kirmoq'], ['izlemek', 'körmoq, tomosha qilmoq (dizi izlemek-serial körmoq)'],
+    ['kahvaltı etmek', 'nonushta qilmoq'], ['kalkmak', 'turmoq'], ['kalmak', 'qolmoq'],
+    ['kapatmak', 'yopmoq, berkitmoq'], ['kontrol etmek', 'tekshirmoq, nazorat qilmoq'],
+    ['konuşmak', 'gapirmoq, gaplashmoq'], ['korkmak', 'qörqmoq'], ['koşmak', 'yugurmoq'],
+    ['koymak', 'qöymoq'], ['kullanmak', 'qöllanmoq, ishlatmoq, tutmoq'], ['nefret etmek', 'naftarlanmoq'],
+    ['okumak', 'öqimoq'], ['oturmak', 'ötirmoq'], ['oynamak', 'öynamoq'], ['öğrenmek', 'örganmoq'],
+    ['özlemek', 'soğinmoq'], ['para çekmek', 'pul yechib olmoq (karttan para çektim-kartadan pul yechib oldim)'],
+    ['pişirmek', 'pishirmoq'], ['sanmak', 'taxmin qilmoq'], ['sevmek', 'sevmoq'],
+    ['sıkılmak', 'siqilmoq, zerikmoq'], ['sohbet etmek', 'suhbat qilmoq'], ['sormak', 'söramoq'],
+    ['söylemek', 'aytmoq, demoq'], ['spor yapmak', 'sport bilan shuğillanmoq'],
+    ['stres atmak', 'stress otmoq, stress ketkazmoq, stresdan qutilmoq'], ['tanımak', 'tanımoq'],
+    ['tanışmak', 'tanishmoq'], ['tekrar etmek', 'takror qilmoq, takrorlamoq'], ['temizlemek', 'tozalamoq'],
+    ['tırmanmak', 'tirmashmoq'], ['uyumak', 'uxlamoq'], ['uzanmak', 'oyoq uzatib yotish'],
+    ['varmak', 'bormoq'], ['vermek', 'bermoq'], ['yapmak', 'qilmoq'], ['yardım etmek', 'yordam qilmoq'],
+    ['yardım istemek', 'yordam söramoq, yordam istamoq'], ['yaşamak', 'yashamoq'],
+    ['yatmak', 'yotmoq'], ['yazmak', 'yozmoq'], ['yemek', 'yemoq'], ['yorulmak', 'charchamoq'],
+    ['yürümek', 'yurmoq, sayr qilmoq'], ['yüzmek', 'suzmoq']
+],
+// YANGI SO'ZLAR TO'PLAMI (Unit 4)
+[
+    ['abla', 'opa'], ['ağabey', 'aka'], ['ağız', 'oğiz'], ['aile', 'oila'], ['amca', 'amaki'],
+    ['anadil', 'ona tili'], ['anahtar', 'kalit'], ['anaokulu', 'bolalar bog’chasi (maktabgacha ta’lim)'],
+    ['anneanne', 'buvi, momo (ona tarafdan buvi)'], ['babaanne', 'buvi, momo (ota tarafdan buvi)'],
+    ['boyun', 'böyin'], ['burun', 'burun'], ['çift', 'juft'], ['dayı', 'toğa'], ['dede', 'bobo'],
+    ['diş', 'tish (tashqi, tashqari manosida ham keladi. diş işleri bakanlığı-tashqi ishlar vazırligi)'],
+    ['eğlenceli', 'qiziqarli'], ['enfes', 'juda chiroyli'], ['erkek kardeş', 'uka'],
+    ['e-posta', 'elektron pochta'], ['fikir', 'fikr'], ['hala', 'amma'], ['havuz', 'hovuz, baseyn'],
+    ['hobi', 'xobbi'], ['ilkokul', 'boshlanğich ta’lim'],
+    ['karı', 'xotin (bir karıyı gördüm-bir xotinni kördim, benim karım nerede-bening xotinim qayerda)'],
+    ['kız kardeş', 'singil'], ['koca', 'er'], ['kol', 'qöl'], ['lise', 'litsey'], ['manto', 'palto'],
+    ['mektup', 'xat, maktub'], ['omuz', 'yekla'], ['ortaokul', 'örta-maxus ta’lim'],
+    ['profil', 'sahifa, profil'], ['satranç', 'shaxmat, shatranch'], ['sosyal medya', 'ijtimoiy tarmoq'],
+    ['şirket', 'shirkat, kompaniya'], ['teneffüs', 'tanafus'], ['teyze', 'xola'],
+    ['üniversite', 'universitet'], ['ütü', 'dazmol'], ['yabancı dil', 'xorijiy til, chet tili'],
+    ['yaramaz', 'bezori, shayton, sho’x (ishga yaramas ma’nosida ham qöllaniladi)'],
+    ['zevkli', 'zavqli, maroqli'],
+
+    // FİİLLER (Fe'llar)
+    ['almak', 'olmoq'], ['anlatmak', 'tushintirmoq, anglatmoq'], ['dans etmek', 'raqsga tushmoq'],
+    ['çalmak', 'chalmoq (öğirlamoq ma’nosida ham keladi telefonu çalındı-telefoni öğirlandi)'],
+    ['hissetmek', 'his qilmoq'], ['yazmak', 'yozmoq'], ['golf oynamak', 'golf öynamoq'],
+    ['göndermek', 'jönatmoq, yubormoq'], ['oynamak', 'öynamoq'], ['öğretmek', 'örgatmoq'],
+    ['kalmak', 'qolmoq'], ['plan yapmak', 'reja qilmoq'],
+    ['pratik yapmak', 'amaliyot qilmoq, mashq qilmoq, praktika ilmoq'],
+    ['selam söylemek', 'salam aytmoq'], ['telefon etmek', 'telefon qilmoq']
+],
+// YANGI SO'ZLAR TO'PLAMI (Unit 5)
+[
+    ['ağustos', 'avgust'], ['ajanda', 'agentlik'], ['akıl', 'aql'], ['anma', 'eslamoq, xotirlamoq'],
+    ['aralık', 'dekabr'], ['ateş', 'olov, otash'], ['balayı', 'asal oyi'], ['bayram', 'bayram'],
+    ['bayramlık', 'bayramlik'], ['bereket', 'barokat'], ['biricik', 'yagona'], ['birlikte', 'birgalikda'],
+    ['birliktelik', 'barobarlik, hamjihatlik'], ['boya', 'böyoq'], ['buçuk', 'yarım'],
+    ['buket', 'guldasta'], ['cimri', 'ziqna'], ['cuma', 'juma'], ['cumartesi', 'shanba'],
+    ['çarşamba', 'chorshanba'], ['çeşitli', 'turli xil'], ['çeyrek', 'chorak'], ['çorba', 'shörva'],
+    ['çoşku', 'jöshqinlik'], ['dakika', 'daqiqa'], ['dilek', 'tilak'], ['dini', 'diniy'],
+    ['dişçi', 'tishchi, tish shifokori'], ['dolunay', 'tölinoy, oyning oxiri'], ['düğüm', 'tugun'],
+    ['egemenlik', 'hukmdorlik'], ['ekim', 'oktabr'], ['evlilik', 'turmush, oilalik, rözğor'],
+    ['eylül', 'sentabr'], ['galeri', 'galeriya'], ['gelecek', 'kelajak'], ['gençlik', 'yoshlik'],
+    ['geveze', 'köp gapiradigan, sergap, ezma'], ['gösteri', 'tomosha'],
+    ['harçlık', 'harj puli, cho’ntak puli (choychaqa)'], ['harf', 'harf'],
+    ['heyvanat bahçesi', 'zoopark'], ['hazırlık', 'tayyorgarlik, hozirlik'], ['haziran', 'iyun'],
+    ['hece', 'böğin'], ['heyecan', 'hayajon'], ['ilkbahar', 'bahor'], ['kasım', 'noyabr'],
+    ['kaza', 'baxtsiz hodisa, falokat (avarya)'], ['kış', 'qish'], ['kurum', 'tashkilot'],
+    ['kutlama', 'nishonlash'], ['kültür', 'madaniyat'], ['marş', 'madhiya'], ['mart', 'mart oyi'],
+    ['mavi', 'moviy rang'], ['mayıs', 'may oyi'], ['mevsim', 'fasl, mavsum'],
+    ['mezuniyet', 'bitiruv, bitiruv oqshomi'], ['milli', 'milliy'], ['mola', 'tanaffus'],
+    ['mor', 'binafsha rang'], ['nice', 'necha (yaxshi)'], ['nikah', 'nikoh'], ['nisan', 'aprel'],
+    ['odun', 'ötin'], ['özel', 'shaxsiy'], ['ömür', 'umr'], ['palto', 'palto'], ['pazar', 'yakshanba'],
+    ['pazartesi', 'dushanba'], ['perşembe', 'payshanba'], ['program', 'dastur, program'],
+    ['randevu', 'uchrashuv (kelishilgan uchrashuv)'], ['resmi', 'rasmiy'],
+    ['rezervasyon', 'band qilish, bron qilish'], ['salı', 'seshanba'], ['saniye', 'soniya (sekunt)'],
+    ['sarı', 'sariq'], ['saygıdeğer', 'muhtaram, hurmatli'], ['sevgili', 'sevgili, sevgan inson'],
+    ['sonbahar', 'kuz'], ['son kullanma tarihi', 'yaroqlilik muddati'],
+    ['sürpriz', 'surpiriz, kutilmagan… (sovğa, ish, holat…)'], ['şubat', 'fevral'],
+    ['temmuz', 'iyul'], ['toplantı', 'yiğilish, majlis'], ['ulusal', 'milliy'], ['vakit', 'vaqt'],
+    ['yaz', 'yoz'], ['yeşil', 'yashil'], ['yılbaşı', 'yangi yil'], ['yıldönümü', 'yil oxiri'],
+    ['zafer', 'ğalaba'], ['zorluk', 'qiyinchilik']
+ ],
+[
+
+    // FİİLLER (Fe'llar)
+    ['anlamak', 'tushunmoq, anglamoq'], ['asmak', 'osmoq'], ['atlamak', 'sakramoq'],
+    ['atmak', 'otmoq'], ['beklemek', 'kutmoq'], ['benzemek', 'öxshamoq'], ['bozulmak', 'buzilmoq'],
+    ['davet etmek', 'taklif qilmoq'], ['değiştirmek', 'özgartirmoq'], ['devam etmek', 'davom etmoq'],
+    ['dilemek', 'tilamoq'], ['doğmak', 'tuğmoq, tug’ilmoq'], ['eğlenmek', 'aylanmoq'],
+    ['el öpmek', 'qöl öpmoq'], ['evlenmek', 'turmush qurmoq'], ['gecikmek', 'kechikmoq'],
+    ['gösteri yapmak', 'tomosha körsatmoq'], ['götürmek', 'olib ketmoq'],
+    ['ikram etmek', 'ikrom qilmoq, hadya qilmoq'], ['heyecanlanmak', 'hayajonlanmoq'],
+    ['kapanmak', 'yopinmoq'], ['karşılamak', 'qarshilamoq'], ['katılmak', 'qöshilmoq'],
+    ['kavuşmak', 'qovushmoq'], ['kayak yapmak', 'chanği uchmoq'], ['kolonya dökmek', 'odekolon tökmoq'],
+    ['korumak', 'himoya qilmoq'], ['kutlamak', 'qutlamoq, nishonlamoq'], ['öpmek', 'öpmoq'],
+    ['para toplamak', 'pul yiğmoq'], ['pişman olmak', 'pushaymon bölmoq'],
+    ['pratik yapmak', 'praktika qilmoq'], ['satın almak', 'sotib olmoq'],
+    ['sofra hazırlamak', 'dasturxon hozirlamoq'], ['sosyal olmak', 'ijtimoiy bölmoq'],
+    ['sürmek', 'davom etmoq'], ['tadı damağında kalmak', 'mazasi tomoğida qolmoq'],
+    ['tasarlamak', 'loyihalamoq'], ['toplamak', 'töplamoq'],
+    ['uğur getirmek', 'omad, sharaf, baxt ketirmoq'], ['üflemek', 'puflammoq'],
+    ['vedalaşmak', 'vidolashmoq'], ['yakmak', 'yoqmoq'], ['yaşlanmak', 'qarimoq'],
+    ['yenmek', 'yengmoq'], ['yer ayırtmak', 'joy ayirmoq, joy bron qilmoq'], ['yıkamak', 'yuvmoq'],
+    ['zaman geçirmek', 'vaqt ötkazmoq'], ['ziyaret etmek', 'ziyorat qilmoq']
+],
+// YANGI SO'ZLAR TO'PLAMI (Unit 6)
+[
+    ['ağrı kesici', 'oğriq qoldiruvchi'], ['akciğer', 'öpka'], ['akıllı', 'aqlli'],
+    ['akraba', 'qarindosh'], ['alan', 'soha'], ['alt', 'ust, tag'], ['arka', 'orqa'],
+    ['aşağı', 'pastlik, pastki joy, past'], ['ateş düşürücü', 'isitma tushiruvchi'],
+    ['belirti', 'simptom, belgi'], ['boyun', 'böyin'], ['burun', 'burun'],
+    ['cadde', 'asosiy yöl (trassa)'], ['cesur', 'jasur'], ['ciddi', 'jiddiy'],
+    ['cimri', 'ziqna'], ['cömert', 'saxiy'], ['çene', 'jağ, iyak'], ['çevre', 'atrof'],
+    ['çiftçi', 'dehqon'], ['dergi', 'jurnal'], ['dış', 'tashqari, tashqi'], ['düğün', 'töy'],
+    ['eksik', 'kam'], ['emekli', 'nafaqaxör'], ['enişte', 'pochcha'], ['göl', 'köl'],
+    ['grip', 'grip'], ['güler yüzlü', 'kulib turadigan yuz, ochiq chehrali'],
+    ['gürültü', 'shovqin'], ['halsiz', 'holsiz'], ['heykel', 'haykal'], ['iç', 'ich'],
+    ['iskele', 'kema, vapurlarni töxtash joyi (bandargoh)'], ['karın', 'qorin'],
+    ['kaş', 'qosh'], ['kalabalık', 'gavjum, tiqilinch'], ['karşı', 'qarshi'],
+    ['kibar', 'jentelmen, odobli, mehribon'], ['kırık', 'singan'], ['kız', 'qiz'],
+    ['klarnet', 'klarnet(nayga o’xshash musiqa asbobi)'], ['köprü', 'köprik'],
+    ['köşe', 'burchak'], ['kulak', 'quloq'], ['kuzen', 'bölavachcha, amakivachcha'],
+    ['kütüphane', 'kutubxona'], ['lezzetli', 'lazzzatli'], ['mahalle', 'mahalla'],
+    ['manzara', 'manzara, körinish'], ['marka', 'marka, brend'],
+    ['mercimek çorbası', 'yasmiq shörvasi'], ['meydan', 'maydon (meydan okumak-duelga chaqirmoq)'],
+    ['mümkün', 'mumkin'], ['nehir', 'daryo'], ['neşeli', 'nashali, xursand'], ['orta', 'örta'],
+    ['ön', 'old qism, old'], ['oğul', 'öğil'], ['omuz', 'yelka'], ['otanik', 'haqiqiy, töğri'],
+    ['parmak', 'barmoq'], ['patlıcan', 'baqlajon'], ['plan', 'reja, plan'], ['rapor', 'hisobot'],
+    ['reçete', 'retsept (shifokor yozgan retsept)'], ['renk', 'rang'], ['sağ', 'soğ, sog’lom'],
+    ['salıncak', 'arğimchoq'], ['sebze', 'sabzavot'], ['sinirli', 'asabiy'],
+    ['soğuk algınlığı', 'tumov'], ['sol', 'chap'], ['sözlük', 'luğat'], ['şeker', 'shakar, qand'],
+    ['şikâyet', 'arz, shikoyat'], ['şurup', 'sirop'], ['tahmin', 'tahmin'], ['tarihi', 'tarixiy'],
+    ['ten', 'tana, teri'], ['terzi', 'tikuvchi'], ['teyze', 'xola'], ['üst', 'ust, ust taraf'],
+    ['vücut', 'vujud, tana'], ['yaklaşık', 'taxminan'], ['yanak', 'yonoq'],
+    ['yaramaz', 'töpolonchi, sho’x'], ['yenge', 'yanga'], ['yukarı', 'yuqori'],
+    ['yüksek lisans', 'magistratura'], ['yüz', 'yuz'],
+
+    // FİİLLER (Fe'llar)
+    ['ağrımak', 'oğrimoq, kasal bölib qolmoq'], ['anlaşmak', 'kelishmoq, anglashmoq'],
+    ['bayılmak', 'hushidan ketmoq'], ['beğenmek', 'yoqtirmoq'],
+    ['danışmak', 'maslahat qilmoq, fikr almashmoq'], ['değiştirmek', 'o‘zgartirmoq'],
+    ['dinlemek', 'tinglamoq, eshitmoq'], ['gezmek', 'kezmoq'], ['görüşmek', 'körishmoq'],
+    ['hissetmek', 'his qilmoq'], ['iğne olmak', 'ukol olmoq'],
+    ['ilgilenmek', 'qiziqmoq, etibor qaratmoq'], ['inanmak', 'ishonmoq'],
+    ['kalkmak', 'turmoq'], ['kaşınmak', 'qashinmoq'], ['katılmak', 'qöshilmoq'],
+    ['kızarmak', 'qizarmoq'], ['midesi bulanmak', 'köngli aynimoq'], ['sallanmak', 'tebranmoq'],
+    ['tanımak', 'tanimoq'], ['tahlil yapmak', 'tahlil qilmoq'], ['tanıtmak', 'tanitmoq'],
+    ['tansiyon ölçtürmek', 'qon bosimini ölchatmoq'],
+    ['tartılmak', 'tortilmoq, vaznini ölchamoq'], ['tedavi olmak', 'davolanmoq'],
+    ['öksürmek', 'yötalmoq'], ['ziyarete gelmek', 'ziyoratga kelmoq, yöqlamoq']
+]
+];
+
+let currentSetIndex = 0;
+let quizList = [];
+let currentIndex = 0;
+let score = 0;
+
+// 1. Bo'lim nomlari ro'yxatini aniqlab oling
+const setNames = ["Unit 1A", "Unit 1B", "Unit 1C", "Unit 2A", "Unit 2B","Unit 3A","Unit 3B","Unit 4","Unit 5A","Unit 5B","Unit 6"];
+
+// 2. Unit tanlash tugmalarini yaratish qismini shunday yozing:
+const selector = document.getElementById('set-selector');
+for(let s = 0; s < allSets.length; s++) {
+    let b = document.createElement('button');
+    b.className = `btn btn-outline-primary rounded-pill px-4 text-nowrap ${s === 0 ? 'active-set' : ''}`;
+
+    // "Unit" so'zini olib tashladik, faqat siz bergan nomlar chiqadi
+    b.textContent = setNames[s];
+
+    b.onclick = () => changeSet(s, b);
+    selector.appendChild(b);
+}
+
+function changeSet(index, btn) {
+    document.querySelectorAll('.btn-outline-primary').forEach(b => b.classList.remove('active-set'));
+    if(btn) btn.classList.add('active-set');
+
+    currentSetIndex = index;
+    quizList = [...allSets[index]].sort(() => Math.random() - 0.5);
+    currentIndex = 0;
+    score = 0;
+    renderSavol();
+}
+
+function renderSavol() {
+    if (quizList.length === 0) return;
+    const q = quizList[currentIndex];
+    document.getElementById('target-word').textContent = q[0];
+    document.getElementById('score-label').textContent = `Ball: ${score}`;
+    document.getElementById('counter-label').textContent = `${currentIndex + 1} / ${quizList.length}`;
+    document.getElementById('progress-fill').style.width = `${((currentIndex + 1) / quizList.length) * 100}%`;
+
+    let wrongOnes = allSets[currentSetIndex].filter(x => x[1] !== q[1]).map(x => x[1]);
+    if (wrongOnes.length < 3) wrongOnes = ["xato1", "xato2", "xato3"]; // Zaxira variantlar
+
+    let opts = [q[1], ...wrongOnes.sort(() => Math.random() - 0.5).slice(0, 3)];
+    opts.sort(() => Math.random() - 0.5);
+
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'btn opt-btn';
+        b.textContent = o;
+        b.onclick = () => check(b, o, q[1]);
+        grid.appendChild(b);
+    });
+    document.getElementById('hint-btn').disabled = false;
+}
+
+function check(btn, selected, correct) {
+    const allBtns = document.querySelectorAll('.opt-btn');
+    allBtns.forEach(b => {
+        if(b.textContent === correct) b.classList.add('correct');
+        b.disabled = true;
+    });
+    if(selected === correct) {
+        score++;
+        btn.classList.add('correct');
+    } else {
+        btn.classList.add('wrong');
+    }
+    document.getElementById('score-label').textContent = `Ball: ${score}`;
+    document.getElementById('hint-btn').disabled = true;
+}
+
+// MOBIL QURILMALAR UCHUN TO'G'RI OVOZ FUNKSIYASI
+function speak() {
+    const word = document.getElementById('target-word').textContent;
+    if (!window.speechSynthesis) return;
+
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(word);
+    msg.lang = 'tr-TR';
+    msg.rate = 0.9;
+
+    // Mobil brauzerlarda ovozlarni qayta yuklash
+    const voices = window.speechSynthesis.getVoices();
+    const trVoice = voices.find(v => v.lang.includes('tr'));
+    if (trVoice) msg.voice = trVoice;
+
+    window.speechSynthesis.speak(msg);
+}
+
+document.getElementById('hint-btn').onclick = function() {
+    const correct = quizList[currentIndex][1];
+    document.querySelectorAll('.opt-btn').forEach(b => {
+        if(b.textContent === correct) b.classList.add('correct');
+        b.disabled = true;
+    });
+    this.disabled = true;
+};
+
+document.getElementById('next-btn').onclick = () => {
+    if(currentIndex < quizList.length - 1) {
+        currentIndex++;
+        renderSavol();
+    } else {
+        alert(`Test tugadi! Natija: ${score} / ${quizList.length}`);
+        changeSet(currentSetIndex);
+    }
+};
+
+// Dasturni ishga tushirish
+window.onload = () => {
+    changeSet(0);
+    // Mobil brauzer ovozlarni yuklab olishi uchun
+    window.speechSynthesis.getVoices();
+};
+// MISHKA BILAN USHLAB TORTIB SURISH (DRAG-TO-SCROLL)
+const slider = document.getElementById('set-selector');
+let isDown = false;
+let startX;
+let scrollLeft;
+
+slider.addEventListener('mousedown', (e) => {
+  isDown = true;
+  slider.classList.add('active');
+  startX = e.pageX - slider.offsetLeft;
+  scrollLeft = slider.scrollLeft;
+});
+
+slider.addEventListener('mouseleave', () => {
+  isDown = false;
+});
+
+slider.addEventListener('mouseup', () => {
+  isDown = false;
+});
+
+slider.addEventListener('mousemove', (e) => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - slider.offsetLeft;
+  const walk = (x - startX) * 2; // Surish tezligi
+  slider.scrollLeft = scrollLeft - walk;
+});
+</script>
+<style>
+  :root {
+    --bg-color: #f0f4f8;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    --primary: #4f46e5;
+    --success: #04bd23;
+    --error: #f50808;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+    padding-bottom: 50px;
+}
+
+.quiz-card {
+    border-radius: 28px;
+    box-shadow: var(--card-shadow);
+    border: none;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+/* SAVOL QISMINI IXCHAMLASHTIRISH */
+.word-box {
+    background: #fefefe;
+    border: 2px solid #f2f4f6;
+    border-radius: 20px;
+    padding: 25px 15px; /* Padding kamaytirildi */
+    margin: 15px 0;
+    box-shadow: 0 4px 6px -1px rgba(234, 15, 15, 0.05);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.word-box:hover {
+    border-color: var(--primary);
+}
+
+.target-word {
+    font-size: 1.8rem; /* Hajm biroz kichraytirildi */
+    font-weight: 700;
+    color: #0862f3;
+    margin-bottom: 5px;
+}
+
+.word-box p {
+    font-size: 0.75rem; /* Eshitish haqidagi yozuvni kichraytirdik */
+    color: #94a3b8 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+}
+
+/* JAVOBLAR UCHUN ZAMONAVIY USLUB */
+.opt-btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 18px;
+    font-weight: 600;
+    border-radius: 16px;
+    border: 2px solid #e2e8f0;
+    background: white;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: center;
+}
+
+.opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #eef2ff;
+    color: var(--primary);
+}
+
+.correct {
+    background: var(--success) !important;
+    border-color: var(--success) !important;
+    color: white !important;
+    transform: scale(1.02);
+}
+
+.wrong {
+    background: var(--error) !important;
+    border-color: var(--error) !important;
+    color: white !important;
+}
+
+/* Progress bar yanada chiroyli */
+.progress {
+    border-radius: 10px;
+    height: 10px !important;
+    background: #e2e8f0;
+}
+
+.progress-bar {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+.set-selector-wrapper button {
+    border-radius: 12px !important;
+    border: none;
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+.active-set {
+    background: var(--primary) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+</style>
+<div id="result-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index:9999; align-items:center; justify-content:center; padding: 20px;">
+  <div style="background:white; padding:30px; border-radius:30px; text-align:center; width:90%; max-width:400px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+    <div id="emoji-display" style="font-size: 4rem; margin-bottom: 10px;">🏆</div>
+    <h2 id="result-title" class="fw-bold mb-3">Test Yakunlandi!</h2>
+    <div id="result-text" class="fs-4 mb-4"></div>
+    <button onclick="location.reload()" class="btn btn-primary w-100 py-3 fw-bold rounded-pill">Boshidan boshlash 🔄</button>
+  </div>
+</div>
+
+<script>
+let wrongAnswers = 0;
+
+function check(btn, selected, correct) {
+    const allBtns = document.querySelectorAll('.opt-btn');
+    allBtns.forEach(b => {
+        if(b.textContent === correct) b.classList.add('correct');
+        b.disabled = true;
+    });
+
+    if(selected === correct) {
+        score++;
+        btn.classList.add('correct');
+    } else {
+        wrongAnswers++;
+        btn.classList.add('wrong');
+    }
+    document.getElementById('score-label').textContent = `Ball: ${score}`;
+    document.getElementById('hint-btn').disabled = true;
+}
+
+document.getElementById('next-btn').onclick = () => {
+    if(currentIndex < quizList.length - 1) {
+        currentIndex++;
+        renderSavol();
+    } else {
+        const modal = document.getElementById('result-modal');
+        const emoji = document.getElementById('emoji-display');
+        const title = document.getElementById('result-title');
+
+        // Natijaga qarab smilik tanlash
+        let percentage = (score / quizList.length) * 100;
+        if(percentage >= 90) { emoji.textContent = '🥳'; title.textContent = 'Ajoyib! Mukammal!'; }
+        else if(percentage >= 70) { emoji.textContent = '🤩'; title.textContent = 'Juda yaxshi!'; }
+        else if(percentage >= 40) { emoji.textContent = '🤔'; title.textContent = 'Yaxshi urinish!'; }
+        else { emoji.textContent = '💪'; title.textContent = 'Yana o‘rganing!'; }
+
+        document.getElementById('result-text').innerHTML = `
+            <div class="text-success fw-bold fs-3">To‘g‘ri: ${score} ✅</div>
+            <div class="text-danger fw-bold fs-3 mb-3">Noto‘g‘ri: ${wrongAnswers} ❌</div>
+            <div class="text-muted">Umumiy: ${quizList.length} ta savol</div>
+        `;
+        modal.style.display = 'flex';
+    }
+};
+
+function changeSet(index, btn) {
+    document.querySelectorAll('.btn-outline-primary').forEach(b => b.classList.remove('active-set'));
+    if(btn) btn.classList.add('active-set');
+
+    currentSetIndex = index;
+    quizList = [...allSets[index]].sort(() => Math.random() - 0.5);
+    currentIndex = 0;
+    score = 0;
+    wrongAnswers = 0;
+    renderSavol();
+}
+</script>
+</body>
+</html>
